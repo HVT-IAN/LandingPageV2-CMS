@@ -5,7 +5,7 @@ export default defineConfig({
   base: "/admin/",
   plugins: [react()],
   build: {
-    outDir: "../admin-dist",
+    outDir: "dist",
     emptyOutDir: true,
   },
   server: {

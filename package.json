@@ -1,5 +1,5 @@
 {
-  "name": "cms-admin-front",
+  "name": "landing-cms-front",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "codegen": "graphql-codegen --config codegen.ts"
+    "codegen": "graphql-codegen --config codegen.ts",
+    "publish:api": "node scripts/publish.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
