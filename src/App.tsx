@@ -11,11 +11,10 @@ import type {
   UnreadMessagesCountQuery,
   User,
 } from "./generated/graphql";
-import { AboutView } from "./views/AboutView";
+import { ContentView } from "./views/ContentView";
 import { LoginView } from "./views/LoginView";
 import { MessagesView } from "./views/MessagesView";
 import { ProjectsView } from "./views/ProjectsView";
-import { SettingsView } from "./views/SettingsView";
 import { SkillsView } from "./views/SkillsView";
 import { SocialLinksView } from "./views/SocialLinksView";
 
@@ -26,8 +25,7 @@ const MetricsView = React.lazy(() =>
 
 type SectionKey =
   | "projects"
-  | "about"
-  | "settings"
+  | "content"
   | "skills"
   | "social"
   | "messages"
@@ -50,8 +48,10 @@ function parsePathname(pathname: string): RouteState {
   if (projectMatch) {
     return { section: "projects", projectId: Number(projectMatch[1]) };
   }
-  if (clean === "about") return { section: "about", projectId: null };
-  if (clean === "settings") return { section: "settings", projectId: null };
+  // "about" y "settings" son rutas antiguas: ahora viven en "content".
+  if (clean === "content" || clean === "about" || clean === "settings") {
+    return { section: "content", projectId: null };
+  }
   if (clean === "skills") return { section: "skills", projectId: null };
   if (clean === "social" || clean === "social-links") {
     return { section: "social", projectId: null };
@@ -201,8 +201,7 @@ export const App: React.FC = () => {
 
   const navItems: Array<{ key: SectionKey; label: string; badge?: number }> = [
     { key: "projects", label: "Proyectos" },
-    { key: "about", label: "Sobre mí" },
-    { key: "settings", label: "Configuración" },
+    { key: "content", label: "Contenido" },
     { key: "skills", label: "Tecnologías" },
     { key: "social", label: "Redes sociales" },
     { key: "messages", label: "Mensajes", badge: unreadCount },
@@ -213,7 +212,6 @@ export const App: React.FC = () => {
     <div className="admin-layout">
       <aside className="admin-sidebar" aria-label="Navegación del panel">
         <div className="admin-sidebar__brand">
-          <span className="mono-badge">PORTFOLIO CMS</span>
           <h1 className="admin-sidebar__title">IAN OSCANI</h1>
         </div>
 
@@ -283,8 +281,7 @@ export const App: React.FC = () => {
             }
           />
         )}
-        {route.section === "about" && <AboutView />}
-        {route.section === "settings" && <SettingsView />}
+        {route.section === "content" && <ContentView />}
         {route.section === "skills" && <SkillsView />}
         {route.section === "social" && <SocialLinksView />}
         {route.section === "messages" && (

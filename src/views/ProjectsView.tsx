@@ -423,7 +423,6 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     <section className="panel-section" aria-labelledby="projects-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 01 · PORTAFOLIO</span>
           <h2 id="projects-heading" className="section-title">
             Proyectos
           </h2>
