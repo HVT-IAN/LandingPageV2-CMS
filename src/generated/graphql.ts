@@ -110,6 +110,74 @@ export type MessagePage = {
   total: Scalars['Int']['output'];
 };
 
+export type Metrics = {
+  __typename?: 'Metrics';
+  avgDaily: Scalars['Float']['output'];
+  bestDay?: Maybe<MetricsPoint>;
+  devices: Array<MetricsBreakdown>;
+  granularity: Scalars['String']['output'];
+  monthly: Array<MetricsMonth>;
+  previousTotals: MetricsTotals;
+  range: Scalars['String']['output'];
+  rangeEnd: Scalars['String']['output'];
+  rangeStart: Scalars['String']['output'];
+  series: Array<MetricsPoint>;
+  today: MetricsToday;
+  topOutbound: Array<MetricsBreakdown>;
+  topProjects: Array<MetricsBreakdown>;
+  topReferrers: Array<MetricsBreakdown>;
+  topSections: Array<MetricsBreakdown>;
+  totals: MetricsTotals;
+};
+
+export type MetricsBreakdown = {
+  __typename?: 'MetricsBreakdown';
+  key: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+  value: Scalars['Int']['output'];
+};
+
+export type MetricsMonth = {
+  __typename?: 'MetricsMonth';
+  bucket: Scalars['String']['output'];
+  contactSubmissions: Scalars['Int']['output'];
+  conversionRate: Scalars['Float']['output'];
+  label: Scalars['String']['output'];
+  pageViews: Scalars['Int']['output'];
+  projectOpens: Scalars['Int']['output'];
+  sessions: Scalars['Int']['output'];
+};
+
+export type MetricsPoint = {
+  __typename?: 'MetricsPoint';
+  bucket: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+  pageViews: Scalars['Int']['output'];
+  projectOpens: Scalars['Int']['output'];
+  sessions: Scalars['Int']['output'];
+};
+
+export type MetricsRange =
+  | 'LAST_7_DAYS'
+  | 'LAST_30_DAYS'
+  | 'LAST_365_DAYS';
+
+export type MetricsToday = {
+  __typename?: 'MetricsToday';
+  contactSubmissions: Scalars['Int']['output'];
+  pageViews: Scalars['Int']['output'];
+  sessions: Scalars['Int']['output'];
+};
+
+export type MetricsTotals = {
+  __typename?: 'MetricsTotals';
+  contactSubmissions: Scalars['Int']['output'];
+  conversionRate: Scalars['Float']['output'];
+  pageViews: Scalars['Int']['output'];
+  projectOpens: Scalars['Int']['output'];
+  sessions: Scalars['Int']['output'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   createProject: Project;
@@ -269,6 +337,8 @@ export type Query = {
   me: User;
   /** Mensajes paginados, más recientes primero. */
   messages: MessagePage;
+  /** Métricas de tráfico web de la landing. Requiere sesión. */
+  metrics: Metrics;
   projects: Array<Project>;
   /** Contenido público de la landing (equivalente a GET /public/landing). */
   publicLanding: Landing;
@@ -282,6 +352,11 @@ export type QueryMessagesArgs = {
   page?: Scalars['Int']['input'];
   pageSize?: Scalars['Int']['input'];
   unreadOnly?: Scalars['Boolean']['input'];
+};
+
+
+export type QueryMetricsArgs = {
+  range?: MetricsRange;
 };
 
 export type SettingsInput = {
@@ -492,6 +567,13 @@ export type DeleteMessageMutationVariables = Exact<{
 
 
 export type DeleteMessageMutation = { __typename?: 'Mutation', deleteMessage: boolean };
+
+export type GetMetricsQueryVariables = Exact<{
+  range: MetricsRange;
+}>;
+
+
+export type GetMetricsQuery = { __typename?: 'Query', metrics: { __typename?: 'Metrics', range: string, rangeStart: string, rangeEnd: string, granularity: string, avgDaily: number, totals: { __typename?: 'MetricsTotals', pageViews: number, sessions: number, projectOpens: number, contactSubmissions: number, conversionRate: number }, previousTotals: { __typename?: 'MetricsTotals', pageViews: number, sessions: number, projectOpens: number, contactSubmissions: number, conversionRate: number }, today: { __typename?: 'MetricsToday', pageViews: number, sessions: number, contactSubmissions: number }, bestDay?: { __typename?: 'MetricsPoint', bucket: string, label: string, pageViews: number, sessions: number, projectOpens: number } | null, series: Array<{ __typename?: 'MetricsPoint', bucket: string, label: string, pageViews: number, sessions: number, projectOpens: number }>, monthly: Array<{ __typename?: 'MetricsMonth', bucket: string, label: string, pageViews: number, sessions: number, projectOpens: number, contactSubmissions: number, conversionRate: number }>, topProjects: Array<{ __typename?: 'MetricsBreakdown', key: string, label: string, value: number }>, topSections: Array<{ __typename?: 'MetricsBreakdown', key: string, label: string, value: number }>, topReferrers: Array<{ __typename?: 'MetricsBreakdown', key: string, label: string, value: number }>, topOutbound: Array<{ __typename?: 'MetricsBreakdown', key: string, label: string, value: number }>, devices: Array<{ __typename?: 'MetricsBreakdown', key: string, label: string, value: number }> } };
 
 export type UploadImageMutationVariables = Exact<{
   file: Scalars['Upload']['input'];
