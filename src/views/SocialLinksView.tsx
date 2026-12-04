@@ -147,7 +147,6 @@ export const SocialLinksView: React.FC = () => {
     <section className="panel-section" aria-labelledby="social-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 05 · ENLACES EXTERNOS</span>
           <h2 id="social-heading" className="section-title">
             Redes Sociales
           </h2>

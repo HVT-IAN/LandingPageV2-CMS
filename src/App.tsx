@@ -213,7 +213,6 @@ export const App: React.FC = () => {
     <div className="admin-layout">
       <aside className="admin-sidebar" aria-label="Navegación del panel">
         <div className="admin-sidebar__brand">
-          <span className="mono-badge">PORTFOLIO CMS</span>
           <h1 className="admin-sidebar__title">IAN OSCANI</h1>
         </div>
 
