@@ -457,6 +457,48 @@ textarea {
   border-top: 1px solid var(--line);
 }
 
+/* Contenido: pestañas */
+.content-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1.5px solid var(--text);
+  margin-bottom: 1.25rem;
+}
+
+.content-tab {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.content-tab:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.content-tab--active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.content-panel[hidden] {
+  display: none;
+}
+
+.content-tab-hint {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
