@@ -132,7 +132,6 @@ export const SettingsView: React.FC = () => {
     <section className="panel-section" aria-labelledby="settings-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 03 · AJUSTES GLOBALES</span>
           <h2 id="settings-heading" className="section-title">
             Configuración del Sitio
           </h2>

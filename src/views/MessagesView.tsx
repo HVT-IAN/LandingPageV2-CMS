@@ -129,7 +129,6 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
     <section className="panel-section" aria-labelledby="messages-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 06 · BANDEJA DE ENTRADA</span>
           <h2 id="messages-heading" className="section-title">
             Mensajes de Contacto
           </h2>

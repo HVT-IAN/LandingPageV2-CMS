@@ -186,7 +186,6 @@ export const MetricsView: React.FC = () => {
     <section className="panel-section" aria-labelledby="metrics-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 07 · TRÁFICO</span>
           <h2 id="metrics-heading" className="section-title">
             Métricas de la página
           </h2>

@@ -124,7 +124,6 @@ export const AboutView: React.FC = () => {
     <section className="panel-section" aria-labelledby="about-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 02 · BIOGRAFÍA</span>
           <h2 id="about-heading" className="section-title">
             Sobre mí
           </h2>

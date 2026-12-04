@@ -149,7 +149,6 @@ export const SkillsView: React.FC = () => {
     <section className="panel-section" aria-labelledby="skills-heading">
       <header className="section-header">
         <div>
-          <span className="mono-badge">SECCIÓN 04 · STACK TÉCNICO</span>
           <h2 id="skills-heading" className="section-title">
             Tecnologías y Habilidades
           </h2>
