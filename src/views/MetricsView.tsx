@@ -18,6 +18,7 @@ import { GET_METRICS_QUERY } from "../api/operations";
 import type {
   GetMetricsQuery,
   GetMetricsQueryVariables,
+  MetricsPage,
   MetricsRange,
 } from "../generated/graphql";
 
@@ -116,7 +117,11 @@ function BreakdownList({
   );
 }
 
-export const MetricsView: React.FC = () => {
+export interface MetricsViewProps {
+  page: MetricsPage;
+}
+
+export const MetricsView: React.FC<MetricsViewProps> = ({ page }) => {
   const [range, setRange] = useState<MetricsRange>("LAST_30_DAYS");
   const [metrics, setMetrics] = useState<MetricsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -129,7 +134,7 @@ export const MetricsView: React.FC = () => {
     try {
       const data = await graphqlRequest<GetMetricsQuery, GetMetricsQueryVariables>(
         GET_METRICS_QUERY,
-        { range }
+        { range, page }
       );
       setMetrics(data.metrics);
       setUpdatedAt(new Date());
@@ -140,7 +145,7 @@ export const MetricsView: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [range]);
+  }, [range, page]);
 
   useEffect(() => {
     void loadMetrics();
@@ -187,10 +192,10 @@ export const MetricsView: React.FC = () => {
       <header className="section-header">
         <div>
           <h2 id="metrics-heading" className="section-title">
-            Métricas de la página
+            Métricas · {page === "DEV_BLOG" ? "DevBlog" : "Landing"}
           </h2>
           <p className="section-subtitle">
-            Visitas, sesiones y contactos de la landing. Datos propios, sin servicios de
+            Visitas, sesiones y contactos de {page === "DEV_BLOG" ? "el DevBlog" : "la landing"}. Datos propios, sin servicios de
             terceros y sin cookies persistentes.
             {updatedAt && ` · Actualizado ${updatedAt.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`}
           </p>

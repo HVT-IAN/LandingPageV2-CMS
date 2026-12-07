@@ -275,8 +275,8 @@ export const DELETE_MESSAGE_MUTATION = /* GraphQL */ `
 `;
 
 export const GET_METRICS_QUERY = /* GraphQL */ `
-  query GetMetrics($range: MetricsRange!) {
-    metrics(range: $range) {
+  query GetMetrics($range: MetricsRange!, $page: MetricsPage!) {
+    metrics(range: $range, page: $page) {
       range
       rangeStart
       rangeEnd
@@ -304,5 +304,80 @@ export const UPLOAD_IMAGE_MUTATION = /* GraphQL */ `
       width
       height
     }
+  }
+`;
+
+// ---------------- DevBlog ----------------
+export const BLOG_POSTS_ADMIN_QUERY = /* GraphQL */ `
+  query GetBlogPostsAdmin {
+    blogPostsAdmin {
+      id
+      slug
+      title
+      excerpt
+      contentHtml
+      dateLabel
+      published
+      position
+      tags
+      createdAt
+    }
+  }
+`;
+
+export const CREATE_BLOG_POST_MUTATION = /* GraphQL */ `
+  mutation CreateBlogPost($input: BlogPostCreateInput!) {
+    createBlogPost(input: $input) {
+      id
+      slug
+      title
+      excerpt
+      contentHtml
+      dateLabel
+      published
+      position
+      tags
+      createdAt
+    }
+  }
+`;
+
+export const UPDATE_BLOG_POST_MUTATION = /* GraphQL */ `
+  mutation UpdateBlogPost($id: Int!, $input: BlogPostUpdateInput!) {
+    updateBlogPost(id: $id, input: $input) {
+      id
+      slug
+      title
+      excerpt
+      contentHtml
+      dateLabel
+      published
+      position
+      tags
+      createdAt
+    }
+  }
+`;
+
+export const PUBLISH_BLOG_POST_MUTATION = /* GraphQL */ `
+  mutation PublishBlogPost($id: Int!, $published: Boolean!) {
+    publishBlogPost(id: $id, published: $published) {
+      id
+      slug
+      title
+      excerpt
+      contentHtml
+      dateLabel
+      published
+      position
+      tags
+      createdAt
+    }
+  }
+`;
+
+export const DELETE_BLOG_POST_MUTATION = /* GraphQL */ `
+  mutation DeleteBlogPost($id: Int!) {
+    deleteBlogPost(id: $id)
   }
 `;
