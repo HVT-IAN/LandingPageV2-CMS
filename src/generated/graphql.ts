@@ -35,6 +35,40 @@ export type AboutInput = {
   photoUrl?: Scalars['String']['input'];
 };
 
+export type BlogPost = {
+  __typename?: 'BlogPost';
+  contentHtml: Scalars['String']['output'];
+  createdAt: Scalars['String']['output'];
+  dateLabel: Scalars['String']['output'];
+  excerpt: Scalars['String']['output'];
+  id: Scalars['Int']['output'];
+  position: Scalars['Int']['output'];
+  published: Scalars['Boolean']['output'];
+  slug: Scalars['String']['output'];
+  tags: Array<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type BlogPostCreateInput = {
+  contentHtml?: Scalars['String']['input'];
+  dateLabel?: Scalars['String']['input'];
+  excerpt?: Scalars['String']['input'];
+  published?: Scalars['Boolean']['input'];
+  slug: Scalars['String']['input'];
+  tags?: Array<Scalars['String']['input']>;
+  title: Scalars['String']['input'];
+};
+
+export type BlogPostUpdateInput = {
+  contentHtml?: InputMaybe<Scalars['String']['input']>;
+  dateLabel?: InputMaybe<Scalars['String']['input']>;
+  excerpt?: InputMaybe<Scalars['String']['input']>;
+  published?: InputMaybe<Scalars['Boolean']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+  title?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type ContactInput = {
   email: Scalars['String']['input'];
   message: Scalars['String']['input'];
@@ -148,6 +182,10 @@ export type MetricsMonth = {
   sessions: Scalars['Int']['output'];
 };
 
+export type MetricsPage =
+  | 'DEV_BLOG'
+  | 'LANDING';
+
 export type MetricsPoint = {
   __typename?: 'MetricsPoint';
   bucket: Scalars['String']['output'];
@@ -180,7 +218,11 @@ export type MetricsTotals = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  /** Crea un artículo del DevBlog (requiere sesión). */
+  createBlogPost: BlogPost;
   createProject: Project;
+  /** Elimina un artículo del DevBlog (requiere sesión). */
+  deleteBlogPost: Scalars['Boolean']['output'];
   deleteMessage: Scalars['Boolean']['output'];
   deleteProject: Scalars['Boolean']['output'];
   /** Inicia sesión y guarda la cookie cms_session. */
@@ -188,6 +230,8 @@ export type Mutation = {
   /** Borra la cookie de sesión. */
   logout: Scalars['Boolean']['output'];
   markMessageRead: Scalars['Boolean']['output'];
+  /** Publica o despublica un artículo (requiere sesión). */
+  publishBlogPost: BlogPost;
   /** Reordena; la lista debe contener todos los ids. */
   reorderProjects: Array<Project>;
   replaceSkills: Skills;
@@ -195,6 +239,8 @@ export type Mutation = {
   /** Formulario público (honeypot y límite de 3/hora por IP). */
   submitContact: ContactResult;
   updateAbout: About;
+  /** Actualiza un artículo del DevBlog (requiere sesión). */
+  updateBlogPost: BlogPost;
   updateProject: Project;
   updateSettings: SiteSettings;
   /** Sube JPG/PNG/WebP (máx. 5 MB) y devuelve la URL en WebP. */
@@ -202,8 +248,18 @@ export type Mutation = {
 };
 
 
+export type MutationCreateBlogPostArgs = {
+  input: BlogPostCreateInput;
+};
+
+
 export type MutationCreateProjectArgs = {
   input: ProjectCreateInput;
+};
+
+
+export type MutationDeleteBlogPostArgs = {
+  id: Scalars['Int']['input'];
 };
 
 
@@ -225,6 +281,12 @@ export type MutationLoginArgs = {
 
 export type MutationMarkMessageReadArgs = {
   id: Scalars['Int']['input'];
+};
+
+
+export type MutationPublishBlogPostArgs = {
+  id: Scalars['Int']['input'];
+  published?: Scalars['Boolean']['input'];
 };
 
 
@@ -250,6 +312,12 @@ export type MutationSubmitContactArgs = {
 
 export type MutationUpdateAboutArgs = {
   input: AboutInput;
+};
+
+
+export type MutationUpdateBlogPostArgs = {
+  id: Scalars['Int']['input'];
+  input: BlogPostUpdateInput;
 };
 
 
@@ -331,13 +399,19 @@ export type ProjectUpdateInput = {
 export type Query = {
   __typename?: 'Query';
   about: About;
+  /** Un artículo publicado por su slug (público). */
+  blogPost: BlogPost;
+  /** Artículos publicados del DevBlog (público). */
+  blogPosts: Array<BlogPost>;
+  /** Todos los artículos, incluidos borradores (requiere sesión). */
+  blogPostsAdmin: Array<BlogPost>;
   /** Estado del servicio. Ruta permanente usada por Render. */
   health: Health;
   /** Usuario de la sesión actual. Requiere cookie cms_session. */
   me: User;
   /** Mensajes paginados, más recientes primero. */
   messages: MessagePage;
-  /** Métricas de tráfico web de la landing. Requiere sesión. */
+  /** Métricas de tráfico web por página (landing o DevBlog). Requiere sesión. */
   metrics: Metrics;
   projects: Array<Project>;
   /** Contenido público de la landing (equivalente a GET /public/landing). */
@@ -345,6 +419,11 @@ export type Query = {
   settings: SiteSettings;
   skills: Skills;
   socialLinks: Array<SocialLink>;
+};
+
+
+export type QueryBlogPostArgs = {
+  slug: Scalars['String']['input'];
 };
 
 
@@ -356,6 +435,7 @@ export type QueryMessagesArgs = {
 
 
 export type QueryMetricsArgs = {
+  page?: MetricsPage;
   range?: MetricsRange;
 };
 
@@ -570,6 +650,7 @@ export type DeleteMessageMutation = { __typename?: 'Mutation', deleteMessage: bo
 
 export type GetMetricsQueryVariables = Exact<{
   range: MetricsRange;
+  page: MetricsPage;
 }>;
 
 
@@ -581,3 +662,38 @@ export type UploadImageMutationVariables = Exact<{
 
 
 export type UploadImageMutation = { __typename?: 'Mutation', uploadImage: { __typename?: 'UploadResult', url: string, width: number, height: number } };
+
+export type GetBlogPostsAdminQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetBlogPostsAdminQuery = { __typename?: 'Query', blogPostsAdmin: Array<{ __typename?: 'BlogPost', id: number, slug: string, title: string, excerpt: string, contentHtml: string, dateLabel: string, published: boolean, position: number, tags: Array<string>, createdAt: string }> };
+
+export type CreateBlogPostMutationVariables = Exact<{
+  input: BlogPostCreateInput;
+}>;
+
+
+export type CreateBlogPostMutation = { __typename?: 'Mutation', createBlogPost: { __typename?: 'BlogPost', id: number, slug: string, title: string, excerpt: string, contentHtml: string, dateLabel: string, published: boolean, position: number, tags: Array<string>, createdAt: string } };
+
+export type UpdateBlogPostMutationVariables = Exact<{
+  id: Scalars['Int']['input'];
+  input: BlogPostUpdateInput;
+}>;
+
+
+export type UpdateBlogPostMutation = { __typename?: 'Mutation', updateBlogPost: { __typename?: 'BlogPost', id: number, slug: string, title: string, excerpt: string, contentHtml: string, dateLabel: string, published: boolean, position: number, tags: Array<string>, createdAt: string } };
+
+export type PublishBlogPostMutationVariables = Exact<{
+  id: Scalars['Int']['input'];
+  published: Scalars['Boolean']['input'];
+}>;
+
+
+export type PublishBlogPostMutation = { __typename?: 'Mutation', publishBlogPost: { __typename?: 'BlogPost', id: number, slug: string, title: string, excerpt: string, contentHtml: string, dateLabel: string, published: boolean, position: number, tags: Array<string>, createdAt: string } };
+
+export type DeleteBlogPostMutationVariables = Exact<{
+  id: Scalars['Int']['input'];
+}>;
+
+
+export type DeleteBlogPostMutation = { __typename?: 'Mutation', deleteBlogPost: boolean };

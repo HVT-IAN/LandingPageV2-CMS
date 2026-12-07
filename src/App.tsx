@@ -11,6 +11,7 @@ import type {
   UnreadMessagesCountQuery,
   User,
 } from "./generated/graphql";
+import { BlogView } from "./views/BlogView";
 import { ContentView } from "./views/ContentView";
 import { LoginView } from "./views/LoginView";
 import { MessagesView } from "./views/MessagesView";
@@ -23,17 +24,22 @@ const MetricsView = React.lazy(() =>
   import("./views/MetricsView").then((module) => ({ default: module.MetricsView }))
 );
 
+type MetricsPageKey = "LANDING" | "DEV_BLOG";
+
 type SectionKey =
   | "projects"
   | "content"
   | "skills"
   | "social"
   | "messages"
-  | "metrics";
+  | "metrics"
+  | "blog";
 
 interface RouteState {
   section: SectionKey;
   projectId: number | "new" | null;
+  blogId?: number | "new" | null;
+  metricsPage?: MetricsPageKey;
 }
 
 function parsePathname(pathname: string): RouteState {
@@ -48,6 +54,16 @@ function parsePathname(pathname: string): RouteState {
   if (projectMatch) {
     return { section: "projects", projectId: Number(projectMatch[1]) };
   }
+  if (clean === "blog") {
+    return { section: "blog", projectId: null, blogId: null };
+  }
+  if (clean === "blog/new") {
+    return { section: "blog", projectId: null, blogId: "new" };
+  }
+  const blogMatch = /^blog\/(\d+)$/.exec(clean);
+  if (blogMatch) {
+    return { section: "blog", projectId: null, blogId: Number(blogMatch[1]) };
+  }
   // "about" y "settings" son rutas antiguas: ahora viven en "content".
   if (clean === "content" || clean === "about" || clean === "settings") {
     return { section: "content", projectId: null };
@@ -57,6 +73,12 @@ function parsePathname(pathname: string): RouteState {
     return { section: "social", projectId: null };
   }
   if (clean === "messages") return { section: "messages", projectId: null };
+  if (clean === "metrics/devblog") {
+    return { section: "metrics", projectId: null, metricsPage: "DEV_BLOG" };
+  }
+  if (clean === "metrics" || clean === "metrics/landing") {
+    return { section: "metrics", projectId: null, metricsPage: "LANDING" };
+  }
   return { section: "projects", projectId: null };
 }
 
@@ -65,6 +87,16 @@ function buildPathname(route: RouteState): string {
     if (route.projectId === "new") return "/admin/projects/new";
     if (typeof route.projectId === "number") return `/admin/projects/${route.projectId}`;
     return "/admin/projects";
+  }
+  if (route.section === "blog") {
+    if (route.blogId === "new") return "/admin/blog/new";
+    if (typeof route.blogId === "number") return `/admin/blog/${route.blogId}`;
+    return "/admin/blog";
+  }
+  if (route.section === "metrics") {
+    return route.metricsPage === "DEV_BLOG"
+      ? "/admin/metrics/devblog"
+      : "/admin/metrics/landing";
   }
   if (route.section === "social") return "/admin/social-links";
   return `/admin/${route.section}`;
@@ -80,6 +112,26 @@ export const App: React.FC = () => {
     parsePathname(window.location.pathname)
   );
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [metricsOpen, setMetricsOpen] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem("cms.metricas.open");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleMetrics = useCallback(() => {
+    setMetricsOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("cms.metricas.open", String(next));
+      } catch {
+        // Ignorar errores de almacenamiento
+      }
+      return next;
+    });
+  }, []);
 
   const navigate = useCallback((nextRoute: RouteState, replace = false) => {
     setRoute(nextRoute);
@@ -205,8 +257,15 @@ export const App: React.FC = () => {
     { key: "skills", label: "Tecnologías" },
     { key: "social", label: "Redes sociales" },
     { key: "messages", label: "Mensajes", badge: unreadCount },
-  { key: "metrics", label: "Métricas" },
   ];
+
+  const metricsSubItems: Array<{ page: MetricsPageKey; label: string }> = [
+    { page: "LANDING", label: "Landing" },
+    { page: "DEV_BLOG", label: "DevBlog" },
+  ];
+
+  const metricsPage = route.metricsPage ?? "LANDING";
+  const isMetricsActive = route.section === "metrics";
 
   return (
     <div className="admin-layout">
@@ -244,6 +303,70 @@ export const App: React.FC = () => {
                 </li>
               );
             })}
+
+            <li className="admin-nav__divider" role="separator" aria-label="Dev Blog">
+              <span className="admin-nav__divider-label">DEV BLOG</span>
+            </li>
+
+            <li className="admin-nav__item">
+              <button
+                type="button"
+                className={`admin-nav__button ${
+                  route.section === "blog" ? "admin-nav__button--active" : ""
+                }`}
+                onClick={() =>
+                  navigate({ section: "blog", projectId: null, blogId: null })
+                }
+                aria-current={route.section === "blog" ? "page" : undefined}
+              >
+                <span>Artículos</span>
+              </button>
+            </li>
+
+            <li className="admin-nav__item">
+              <button
+                type="button"
+                className={`admin-nav__button admin-nav__toggle ${
+                  isMetricsActive ? "admin-nav__button--active" : ""
+                }`}
+                aria-expanded={metricsOpen}
+                aria-controls="admin-nav-metrics-submenu"
+                onClick={toggleMetrics}
+              >
+                <span>Métricas</span>
+                <span className="admin-nav__toggle-caret" aria-hidden="true">
+                  {metricsOpen ? "▾" : "▸"}
+                </span>
+              </button>
+              {metricsOpen && (
+                <ul id="admin-nav-metrics-submenu" className="admin-nav__submenu">
+                  {metricsSubItems.map((item) => {
+                    const active =
+                      route.section === "metrics" && metricsPage === item.page;
+                    return (
+                      <li key={item.page} className="admin-nav__item">
+                        <button
+                          type="button"
+                          className={`admin-nav__button ${
+                            active ? "admin-nav__button--active" : ""
+                          }`}
+                          onClick={() =>
+                            navigate({
+                              section: "metrics",
+                              projectId: null,
+                              metricsPage: item.page,
+                            })
+                          }
+                          aria-current={active ? "page" : undefined}
+                        >
+                          <span>{item.label}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
           </ul>
         </nav>
 
@@ -287,6 +410,14 @@ export const App: React.FC = () => {
         {route.section === "messages" && (
           <MessagesView onUnreadCountChange={() => void refreshUnreadCount()} />
         )}
+        {route.section === "blog" && (
+          <BlogView
+            initialPostId={route.blogId}
+            onNavigatePost={(blogId) =>
+              navigate({ section: "blog", projectId: null, blogId })
+            }
+          />
+        )}
         {route.section === "metrics" && (
           <React.Suspense
             fallback={
@@ -295,7 +426,7 @@ export const App: React.FC = () => {
               </div>
             }
           >
-            <MetricsView />
+            <MetricsView key={metricsPage} page={metricsPage} />
           </React.Suspense>
         )}
       </main>

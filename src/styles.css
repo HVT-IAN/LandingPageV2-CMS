@@ -513,7 +513,34 @@ textarea {
   color: var(--text);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.1s ease, background 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.1s ease, background 0.15s ease, color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Capas del hover triangular (mismo gesto que la landing, paleta CMS) */
+.btn::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(0% 0%, 0% 0%, 0% 0%);
+  pointer-events: none;
+}
+
+.btn::before {
+  background: var(--accent);
+  transition: clip-path 0.3s ease;
+}
+
+.btn::after {
+  background: var(--accent-hover);
+  opacity: 0.35;
+  transform: translate(10px, 10px) rotate(2deg);
+  transition: clip-path 0.4s ease-out;
 }
 
 .btn:disabled,
@@ -560,6 +587,21 @@ textarea {
 .btn--ghost:hover:not(:disabled) {
   background: var(--bg-subtle);
   border-color: var(--line);
+}
+
+/* Hover/foco triangular (mismo gesto que la landing) */
+.btn:hover:not(:disabled)::before,
+.btn:hover:not(:disabled)::after,
+.btn:focus-visible:not(:disabled)::before,
+.btn:focus-visible:not(:disabled)::after {
+  clip-path: polygon(79% 17%, 0% 79%, 100% 79%);
+}
+
+.btn:hover:not(:disabled),
+.btn:focus-visible:not(:disabled) {
+  color: #ffffff;
+  background: transparent;
+  border-color: transparent;
 }
 
 .btn--small {
@@ -1290,4 +1332,84 @@ textarea {
   .metrics-card--wide {
     grid-column: auto;
   }
+}
+
+/* --- Fondo 3D del panel --- */
+.three-admin-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.admin-layout {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-sidebar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.admin-main {
+  background: transparent;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+}
+
+.loading-screen,
+.login-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Navegacion: divisor DevBlog y submenu de metricas --- */
+.admin-nav__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.85rem 0.85rem 0.35rem;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.admin-nav__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.admin-nav__toggle {
+  justify-content: space-between;
+}
+
+.admin-nav__toggle-caret {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.admin-nav__submenu {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-nav__submenu .admin-nav__button {
+  padding: 0.5rem 0.85rem 0.5rem 1.75rem;
+  font-size: 0.92rem;
 }
